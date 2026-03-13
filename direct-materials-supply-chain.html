@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Direct Materials Supply Chain</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-dark:  #0a1628;
+      --blue-mid:   #0d2244;
+      --blue-accent:#1a6cff;
+      --teal:       #00c9b1;
+      --gray-100:   #f5f7fa;
+      --gray-200:   #e8ecf2;
+      --gray-500:   #6b7a99;
+      --gray-700:   #2d3a52;
+      --white:      #ffffff;
+      --shadow-sm:  0 2px 8px rgba(10,22,40,.08);
+      --shadow-md:  0 6px 24px rgba(10,22,40,.12);
+      --radius:     12px;
+    }
+
+    html { scroll-behavior: smooth; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--gray-100);
+      color: var(--gray-700);
+      line-height: 1.6;
+    }
+
+    /* ── NAV ─────────────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--blue-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 64px;
+      box-shadow: var(--shadow-md);
+    }
+    .nav-brand {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: .02em;
+    }
+    .nav-brand span { color: var(--teal); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--gray-200);
+      text-decoration: none;
+      font-size: .9rem;
+      font-weight: 500;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--teal); }
+
+    /* ── HERO ────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-mid) 60%, #0f3460 100%);
+      color: var(--white);
+      padding: 100px 2.5rem 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 110%, rgba(26,108,255,.25) 0%, transparent 70%);
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(0,201,177,.15);
+      border: 1px solid rgba(0,201,177,.4);
+      color: var(--teal);
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .35rem 1rem;
+      border-radius: 50px;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      line-height: 1.15;
+      max-width: 780px;
+      margin: 0 auto 1.25rem;
+      position: relative;
+    }
+    .hero h1 em { color: var(--teal); font-style: normal; }
+    .hero p {
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+      font-size: 1.1rem;
+      color: rgba(255,255,255,.75);
+      position: relative;
+    }
+    .hero-ctas { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; position: relative; }
+    .btn {
+      padding: .75rem 1.75rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: .95rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform .2s, box-shadow .2s, opacity .2s;
+      border: none;
+      display: inline-block;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .btn:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+    .btn-primary { background: var(--blue-accent); color: var(--white); }
+    .btn-outline { background: transparent; color: var(--white); border: 2px solid rgba(255,255,255,.4); }
+    .btn-outline:hover { border-color: var(--white); }
+
+    /* ── STATS STRIP ─────────────────────────────── */
+    .stats-strip {
+      background: var(--white);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .stat {
+      padding: 2rem 1.5rem;
+      text-align: center;
+      border-right: 1px solid var(--gray-200);
+    }
+    .stat:last-child { border-right: none; }
+    .stat-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--blue-accent);
+      line-height: 1.1;
+    }
+    .stat-label {
+      font-size: .82rem;
+      color: var(--gray-500);
+      margin-top: .25rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    /* ── SECTIONS ────────────────────────────────── */
+    section { padding: 80px 2.5rem; }
+    .section-inner { max-width: 1140px; margin: 0 auto; }
+    .section-tag {
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--blue-accent);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      margin-bottom: .75rem;
+    }
+    h2 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      color: var(--blue-dark);
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+    .section-lead {
+      font-size: 1.05rem;
+      color: var(--gray-500);
+      max-width: 620px;
+      margin-bottom: 3rem;
+    }
+
+    /* ── PIPELINE FLOW ───────────────────────────── */
+    #overview { background: var(--white); }
+    .pipeline {
+      display: flex;
+      align-items: stretch;
+      overflow-x: auto;
+      padding-bottom: 1rem;
+    }
+    .pipeline-step {
+      flex: 1;
+      min-width: 150px;
+      background: var(--gray-100);
+      border-radius: var(--radius);
+      padding: 1.5rem 1rem;
+      text-align: center;
+      position: relative;
+    }
+    .pipeline-step + .pipeline-step::before {
+      content: '';
+      position: absolute;
+      left: -1px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 18px solid transparent;
+      border-bottom: 18px solid transparent;
+      border-left: 18px solid var(--white);
+      z-index: 1;
+    }
+    .pipeline-step + .pipeline-step::after {
+      content: '';
+      position: absolute;
+      left: -20px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 18px solid transparent;
+      border-bottom: 18px solid transparent;
+      border-left: 18px solid var(--gray-200);
+    }
+    .ps-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--blue-accent);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto .75rem;
+      font-size: 1.25rem;
+    }
+    .ps-title { font-size: .9rem; font-weight: 700; color: var(--blue-dark); }
+    .ps-desc  { font-size: .78rem; color: var(--gray-500); margin-top: .35rem; }
+
+    /* ── CARDS GRID ──────────────────────────────── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 2rem;
+      transition: box-shadow .25s, transform .25s;
+    }
+    .card:hover { box-shadow: var(--shadow-md); transform: translateY(-4px); }
+    .card-icon {
+      width: 48px; height: 48px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 1.1rem;
+    }
+    .card h3 { font-size: 1.05rem; font-weight: 700; color: var(--blue-dark); margin-bottom: .5rem; }
+    .card p  { font-size: .88rem; color: var(--gray-500); line-height: 1.65; }
+    .card-icon-blue   { background: #dbeafe; }
+    .card-icon-green  { background: #d1fae5; }
+    .card-icon-amber  { background: #fef3c7; }
+    .card-icon-pink   { background: #fce7f3; }
+    .card-icon-purple { background: #ede9fe; }
+    .card-icon-mint   { background: #ecfdf5; }
+
+    /* ── CHALLENGES ──────────────────────────────── */
+    #challenges { background: var(--gray-100); }
+    .challenges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+    .challenge-item {
+      background: var(--white);
+      border-left: 4px solid var(--blue-accent);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 1.5rem 1.75rem;
+    }
+    .challenge-item h4 { font-size: .95rem; font-weight: 700; color: var(--blue-dark); margin-bottom: .4rem; }
+    .challenge-item p  { font-size: .85rem; color: var(--gray-500); }
+
+    /* ── BEST PRACTICES ──────────────────────────── */
+    #best-practices { background: var(--white); }
+    .practices-list { display: flex; flex-direction: column; gap: 1.25rem; }
+    .practice {
+      display: flex;
+      gap: 1.25rem;
+      align-items: flex-start;
+      background: var(--gray-100);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+    .practice-num {
+      flex-shrink: 0;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--blue-dark);
+      color: var(--white);
+      font-weight: 800;
+      font-size: .9rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .practice-body h4 { font-size: .95rem; font-weight: 700; color: var(--blue-dark); margin-bottom: .35rem; }
+    .practice-body p  { font-size: .85rem; color: var(--gray-500); }
+
+    /* ── METRICS TABLE ───────────────────────────── */
+    #metrics { background: var(--gray-100); }
+    .metrics-table-wrap { overflow-x: auto; border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--white);
+      font-size: .88rem;
+    }
+    thead { background: var(--blue-dark); color: var(--white); }
+    th { padding: 1rem 1.25rem; text-align: left; font-weight: 600; font-size: .82rem; letter-spacing: .05em; text-transform: uppercase; }
+    td { padding: .9rem 1.25rem; border-bottom: 1px solid var(--gray-200); color: var(--gray-700); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--gray-100); }
+    .badge {
+      display: inline-block;
+      padding: .2rem .7rem;
+      border-radius: 50px;
+      font-size: .75rem;
+      font-weight: 600;
+    }
+    .badge-green  { background: #d1fae5; color: #065f46; }
+    .badge-amber  { background: #fef3c7; color: #92400e; }
+    .badge-blue   { background: #dbeafe; color: #1e40af; }
+
+    /* ── TECHNOLOGY ──────────────────────────────── */
+    #technology { background: var(--blue-dark); color: var(--white); }
+    #technology h2, #technology .section-tag { color: var(--white); }
+    #technology .section-lead { color: rgba(255,255,255,.6); }
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+    .tech-card {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: var(--radius);
+      padding: 1.75rem 1.5rem;
+      transition: background .25s;
+    }
+    .tech-card:hover { background: rgba(255,255,255,.1); }
+    .tech-card .tc-icon {
+      font-size: 1.8rem;
+      margin-bottom: .75rem;
+    }
+    .tech-card h4 { font-size: .95rem; font-weight: 700; margin-bottom: .4rem; color: var(--white); }
+    .tech-card p  { font-size: .82rem; color: rgba(255,255,255,.55); line-height: 1.6; }
+
+    /* ── CTA BAND ─────────────────────────────────── */
+    .cta-band {
+      background: linear-gradient(135deg, var(--blue-accent), var(--teal));
+      color: var(--white);
+      text-align: center;
+      padding: 70px 2.5rem;
+    }
+    .cta-band h2 { color: var(--white); font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: .75rem; }
+    .cta-band p  { color: rgba(255,255,255,.8); margin-bottom: 2rem; font-size: 1rem; }
+    .btn-white { background: var(--white); color: var(--blue-accent); }
+
+    /* ── FOOTER ──────────────────────────────────── */
+    footer {
+      background: var(--blue-dark);
+      color: rgba(255,255,255,.45);
+      text-align: center;
+      padding: 2rem;
+      font-size: .82rem;
+    }
+    footer a { color: var(--teal); text-decoration: none; }
+
+    /* ── RESPONSIVE ──────────────────────────────── */
+    @media (max-width: 760px) {
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
+      .stat:nth-child(2) { border-right: none; }
+      nav { padding: 0 1.25rem; }
+      .nav-links { gap: 1.25rem; }
+      section { padding: 60px 1.25rem; }
+    }
+    @media (max-width: 480px) {
+      .stats-strip { grid-template-columns: 1fr 1fr; }
+      .nav-links { display: none; }
+      .pipeline { flex-direction: column; }
+      .pipeline-step + .pipeline-step::before,
+      .pipeline-step + .pipeline-step::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">Supply<span>Chain</span> Pro</div>
+  <ul class="nav-links">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#components">Components</a></li>
+    <li><a href="#challenges">Challenges</a></li>
+    <li><a href="#best-practices">Best Practices</a></li>
+    <li><a href="#metrics">Metrics</a></li>
+    <li><a href="#technology">Technology</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-tag">Supply Chain Excellence</div>
+  <h1>Direct Materials <em>Supply Chain</em> Management</h1>
+  <p>Optimizing the end-to-end flow of raw materials and components that directly form your finished product — driving cost, quality, and resilience.</p>
+  <div class="hero-ctas">
+    <a href="#overview" class="btn btn-primary">Explore Framework</a>
+    <a href="#best-practices" class="btn btn-outline">Best Practices</a>
+  </div>
+</header>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stat">
+    <div class="stat-value">68%</div>
+    <div class="stat-label">of COGS is direct materials</div>
+  </div>
+  <div class="stat">
+    <div class="stat-value">3–5x</div>
+    <div class="stat-label">ROI from supply chain optimization</div>
+  </div>
+  <div class="stat">
+    <div class="stat-value">40%</div>
+    <div class="stat-label">cost reduction via strategic sourcing</div>
+  </div>
+  <div class="stat">
+    <div class="stat-value">99.5%</div>
+    <div class="stat-label">on-time delivery in top quartile</div>
+  </div>
+</div>
+
+<!-- OVERVIEW / PIPELINE -->
+<section id="overview">
+  <div class="section-inner">
+    <div class="section-tag">End-to-End Flow</div>
+    <h2>The Direct Materials Pipeline</h2>
+    <p class="section-lead">Direct materials are inputs physically incorporated into the finished product. Managing them requires seamless coordination across sourcing, procurement, logistics, and manufacturing.</p>
+    <div class="pipeline">
+      <div class="pipeline-step">
+        <div class="ps-icon" aria-hidden="true">&#9881;</div>
+        <div class="ps-title">Demand Planning</div>
+        <div class="ps-desc">Forecast material needs aligned with production schedules</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-icon" aria-hidden="true">&#128270;</div>
+        <div class="ps-title">Strategic Sourcing</div>
+        <div class="ps-desc">Identify, evaluate, and qualify suppliers globally</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-icon" aria-hidden="true">&#128196;</div>
+        <div class="ps-title">Procurement</div>
+        <div class="ps-desc">RFQ, negotiation, PO issuance &amp; contract management</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-icon" aria-hidden="true">&#128666;</div>
+        <div class="ps-title">Inbound Logistics</div>
+        <div class="ps-desc">Transport, customs clearance, and freight management</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-icon" aria-hidden="true">&#128722;</div>
+        <div class="ps-title">Receiving &amp; QC</div>
+        <div class="ps-desc">Inspection, acceptance criteria, and nonconformance handling</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-icon" aria-hidden="true">&#127981;</div>
+        <div class="ps-title">Production</div>
+        <div class="ps-desc">Material release, kitting, and shop-floor consumption</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPONENTS -->
+<section id="components">
+  <div class="section-inner">
+    <div class="section-tag">Core Disciplines</div>
+    <h2>Key Components of Direct Materials Management</h2>
+    <p class="section-lead">Each discipline plays a distinct role in maintaining cost competitiveness, supply continuity, and product quality.</p>
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon card-icon-blue" aria-hidden="true">&#128300;</div>
+        <h3>Supplier Development</h3>
+        <p>Build long-term partnerships, conduct regular audits, and collaborate on capacity planning to ensure supplier readiness for volume fluctuations.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon card-icon-green" aria-hidden="true">&#128200;</div>
+        <h3>Category Management</h3>
+        <p>Group spend by material category, apply tailored strategies — consolidation, dual-sourcing, commodity hedging — to optimize total cost of ownership.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon card-icon-amber" aria-hidden="true">&#128203;</div>
+        <h3>Inventory Optimization</h3>
+        <p>Balance safety stock, reorder points, and lead-time buffers to minimize working capital while preventing stock-outs that halt production.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon card-icon-pink" aria-hidden="true">&#9878;</div>
+        <h3>Quality Assurance</h3>
+        <p>Implement incoming inspection protocols, statistical process controls, and supplier scorecards tied to PPM defect rates and corrective action plans.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon card-icon-purple" aria-hidden="true">&#127758;</div>
+        <h3>Logistics &amp; Freight</h3>
+        <p>Manage inbound freight modes, carrier contracts, and customs compliance — especially critical for internationally sourced raw materials.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon card-icon-mint" aria-hidden="true">&#128274;</div>
+        <h3>Risk Management</h3>
+        <p>Map supply chain risks — single-source exposure, geopolitical events, natural disasters — and establish contingency plans and alternate qualified suppliers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHALLENGES -->
+<section id="challenges">
+  <div class="section-inner">
+    <div class="section-tag">Pain Points</div>
+    <h2>Common Challenges</h2>
+    <p class="section-lead">Understanding the friction points is the first step to building a resilient direct materials supply chain.</p>
+    <div class="challenges-grid">
+      <div class="challenge-item">
+        <h4>Price Volatility</h4>
+        <p>Commodity prices for metals, resins, and electronics fluctuate with global markets, compressing margins when contracts lack price-adjustment clauses.</p>
+      </div>
+      <div class="challenge-item">
+        <h4>Lead Time Variability</h4>
+        <p>Long or unpredictable supplier lead times force excess safety stock, tying up working capital and creating obsolescence risk.</p>
+      </div>
+      <div class="challenge-item">
+        <h4>Supplier Concentration Risk</h4>
+        <p>Over-reliance on a single supplier or geography — highlighted during COVID-19 and geopolitical tensions — can cause catastrophic supply disruptions.</p>
+      </div>
+      <div class="challenge-item">
+        <h4>Quality Escapes</h4>
+        <p>Defective incoming materials that bypass inspection reach the production line, causing rework, scrap, line stoppages, and customer returns.</p>
+      </div>
+      <div class="challenge-item">
+        <h4>Demand Forecast Inaccuracy</h4>
+        <p>Poor forecasting cascades upstream — over-ordering creates obsolete inventory while under-ordering causes stock-outs and premium freight costs.</p>
+      </div>
+      <div class="challenge-item">
+        <h4>Regulatory Compliance</h4>
+        <p>REACH, RoHS, conflict minerals (Dodd-Frank), and tariff classifications require rigorous supplier data collection and documentation management.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BEST PRACTICES -->
+<section id="best-practices">
+  <div class="section-inner">
+    <div class="section-tag">Strategic Guidance</div>
+    <h2>Best Practices for High-Performance Supply Chains</h2>
+    <p class="section-lead">Leading manufacturers consistently apply these practices to achieve cost leadership and supply resilience.</p>
+    <div class="practices-list">
+      <div class="practice">
+        <div class="practice-num">01</div>
+        <div class="practice-body">
+          <h4>Implement a Supplier Segmentation Model</h4>
+          <p>Classify suppliers by spend, criticality, and risk (Kraljic Matrix). Apply differentiated strategies — partnership programs for strategic suppliers, competitive bidding for commodity items — to focus resources where they create the most value.</p>
+        </div>
+      </div>
+      <div class="practice">
+        <div class="practice-num">02</div>
+        <div class="practice-body">
+          <h4>Adopt Total Cost of Ownership (TCO) Analysis</h4>
+          <p>Move beyond unit price to evaluate freight, duties, quality costs, payment terms, and supply risk. TCO often reveals that a higher-priced local supplier is cheaper than an offshore alternative with long lead times and quality escapes.</p>
+        </div>
+      </div>
+      <div class="practice">
+        <div class="practice-num">03</div>
+        <div class="practice-body">
+          <h4>Build Collaborative Supplier Relationships</h4>
+          <p>Share demand forecasts and production plans with key suppliers through supplier portals. Early visibility allows suppliers to plan capacity and raw material procurement, reducing lead times and improving fill rates.</p>
+        </div>
+      </div>
+      <div class="practice">
+        <div class="practice-num">04</div>
+        <div class="practice-body">
+          <h4>Diversify Your Supply Base Strategically</h4>
+          <p>Maintain qualified second sources for critical materials. A China-plus-one or regional sourcing strategy reduces geopolitical concentration risk while preserving cost advantages through competitive tension.</p>
+        </div>
+      </div>
+      <div class="practice">
+        <div class="practice-num">05</div>
+        <div class="practice-body">
+          <h4>Leverage Data and Digital Tools</h4>
+          <p>Integrate ERP, MRP, and supply chain visibility platforms to achieve real-time inventory tracking, automated replenishment, and predictive analytics — reducing manual intervention and reaction time to disruptions.</p>
+        </div>
+      </div>
+      <div class="practice">
+        <div class="practice-num">06</div>
+        <div class="practice-body">
+          <h4>Establish a Continuous Improvement Culture</h4>
+          <p>Run quarterly business reviews (QBRs) with key suppliers. Track KPIs, share scorecards, and co-develop improvement plans. Continuous dialogue drives quality, delivery, and innovation improvements year over year.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METRICS -->
+<section id="metrics">
+  <div class="section-inner">
+    <div class="section-tag">Performance Measurement</div>
+    <h2>Key Performance Indicators</h2>
+    <p class="section-lead">Tracking the right metrics creates accountability and surfaces improvement opportunities across the supply chain.</p>
+    <div class="metrics-table-wrap">
+      <table>
+        <caption class="sr-only">Key Performance Indicators for Direct Materials Supply Chain</caption>
+        <thead>
+          <tr>
+            <th>KPI</th>
+            <th>Definition</th>
+            <th>Best-in-Class Target</th>
+            <th>Priority</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>On-Time Delivery (OTD)</strong></td>
+            <td>% of purchase orders received on the confirmed delivery date</td>
+            <td>&ge; 98%</td>
+            <td><span class="badge badge-green">Critical</span></td>
+          </tr>
+          <tr>
+            <td><strong>Supplier PPM Defect Rate</strong></td>
+            <td>Parts Per Million defective from incoming inspection</td>
+            <td>&lt; 500 PPM</td>
+            <td><span class="badge badge-green">Critical</span></td>
+          </tr>
+          <tr>
+            <td><strong>Purchase Price Variance (PPV)</strong></td>
+            <td>Actual cost vs. standard cost of purchased materials</td>
+            <td>&lt; ±2%</td>
+            <td><span class="badge badge-green">Critical</span></td>
+          </tr>
+          <tr>
+            <td><strong>Inventory Days on Hand (DOH)</strong></td>
+            <td>Average days of raw material inventory in stock</td>
+            <td>15–30 days</td>
+            <td><span class="badge badge-amber">High</span></td>
+          </tr>
+          <tr>
+            <td><strong>Supplier Lead Time</strong></td>
+            <td>Calendar days from PO issuance to goods receipt</td>
+            <td>Trend &darr; 10% YoY</td>
+            <td><span class="badge badge-amber">High</span></td>
+          </tr>
+          <tr>
+            <td><strong>Spend Under Management</strong></td>
+            <td>% of direct materials spend covered by negotiated contracts</td>
+            <td>&ge; 90%</td>
+            <td><span class="badge badge-blue">Strategic</span></td>
+          </tr>
+          <tr>
+            <td><strong>Supply Chain Cost as % of Revenue</strong></td>
+            <td>Total direct procurement &amp; logistics cost / revenue</td>
+            <td>&lt; 5% (manufacturing)</td>
+            <td><span class="badge badge-blue">Strategic</span></td>
+          </tr>
+          <tr>
+            <td><strong>Supplier Scorecard Rating</strong></td>
+            <td>Composite quality, delivery, and responsiveness score</td>
+            <td>&ge; 85 / 100</td>
+            <td><span class="badge badge-amber">High</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- TECHNOLOGY -->
+<section id="technology">
+  <div class="section-inner">
+    <div class="section-tag">Digital Enablement</div>
+    <h2>Technology Stack for Modern Supply Chains</h2>
+    <p class="section-lead">The right digital tools provide visibility, automation, and intelligence across the direct materials lifecycle.</p>
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tc-icon" aria-hidden="true">&#128187;</div>
+        <h4>ERP / MRP Systems</h4>
+        <p>SAP S/4HANA, Oracle Cloud, or Microsoft D365 drive materials requirements planning, PO automation, and inventory management.</p>
+      </div>
+      <div class="tech-card">
+        <div class="tc-icon" aria-hidden="true">&#128279;</div>
+        <h4>Supplier Portals</h4>
+        <p>Coupa, Ariba, and Jaggaer enable real-time forecast sharing, PO acknowledgment, ASN submission, and invoice processing with suppliers.</p>
+      </div>
+      <div class="tech-card">
+        <div class="tc-icon" aria-hidden="true">&#128202;</div>
+        <h4>Supply Chain Analytics</h4>
+        <p>Tableau, Power BI, and purpose-built tools like o9 Solutions deliver spend analytics, risk dashboards, and supplier performance visualization.</p>
+      </div>
+      <div class="tech-card">
+        <div class="tc-icon" aria-hidden="true">&#129302;</div>
+        <h4>AI &amp; Predictive Planning</h4>
+        <p>Machine learning models improve demand forecast accuracy, identify supply disruption signals early, and optimize safety stock levels dynamically.</p>
+      </div>
+      <div class="tech-card">
+        <div class="tc-icon" aria-hidden="true">&#128260;</div>
+        <h4>Supply Chain Visibility</h4>
+        <p>Platforms like project44, FourKites, and Resilinc provide end-to-end shipment tracking and proactive disruption alerts from supplier to dock.</p>
+      </div>
+      <div class="tech-card">
+        <div class="tc-icon" aria-hidden="true">&#9981;</div>
+        <h4>Contract Lifecycle Mgmt</h4>
+        <p>Ironclad and Icertis automate supplier contracts, renewal alerts, compliance tracking, and price escalation clause management at scale.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<div class="cta-band">
+  <h2>Ready to Transform Your Direct Materials Supply Chain?</h2>
+  <p>Apply these frameworks to reduce costs, improve resilience, and build a competitive advantage through procurement excellence.</p>
+  <a href="#overview" class="btn btn-white">Get Started</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>&copy; 2026 SupplyChain Pro &nbsp;|&nbsp; Direct Materials Excellence Framework &nbsp;|&nbsp; <a href="#">Contact</a></p>
+</footer>
+
+</body>
+</html>
